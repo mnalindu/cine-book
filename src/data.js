@@ -1,0 +1,126 @@
+export const movies = [
+  {
+    id: 1,
+    title: "Dune: Part Two",
+    image: "https://image.tmdb.org/t/p/w1280/xOMo8BRK7PfcJv9JCnx7s5hj0PX.jpg",
+    format: "IMAX",
+    tagline: "The big-screen experience",
+    rating: "PG-13",
+    genres: "Sci-fi / Adventure",
+    duration: "2h 46m",
+    synopsis: "Paul Atreides joins the Fremen on a journey of revenge, facing a choice between love and the fate of the universe.",
+    hall: "Hall 1",
+    language: "English",
+    price: "From LKR 2,200",
+    showtimes: [
+      { time: "11:00", format: "IMAX", active: false },
+      { time: "15:00", format: "IMAX", active: true },
+      { time: "19:00", format: "IMAX", active: false },
+    ]
+  },
+  {
+    id: 2,
+    title: "Interstellar",
+    image: "https://image.tmdb.org/t/p/w1280/rAiYTfKGqDCRIIqo664sY9XZIvQ.jpg",
+    format: "2D",
+    tagline: "Back on the big screen",
+    rating: "PG-13",
+    genres: "Sci-fi / Drama",
+    duration: "2h 49m",
+    synopsis: "A team of explorers travel through a wormhole in space in an attempt to ensure humanity's survival as Earth faces a global crop blight and second Dust Bowl.",
+    hall: "Hall 2",
+    language: "English",
+    price: "From LKR 1,500",
+    showtimes: [
+      { time: "10:30", format: "2D", active: false, past: true },
+      { time: "14:30", format: "2D", active: true },
+      { time: "18:30", format: "2D", active: false },
+    ]
+  },
+  {
+    id: 3,
+    title: "The Batman",
+    image: "https://images.unsplash.com/photo-1509347528160-9a9e33742cdb?w=1280&q=80",
+    format: "DOLBY",
+    tagline: "A night in gotham",
+    rating: "PG-13",
+    genres: "Action / Crime",
+    duration: "2h 56m",
+    synopsis: "When a sadistic serial killer begins murdering key political figures in Gotham, Batman is forced to investigate the city's hidden corruption and question his family's involvement.",
+    hall: "Hall 3",
+    language: "English",
+    price: "From LKR 1,800",
+    showtimes: [
+      { time: "11:30", format: "DOLBY", active: false, past: true },
+      { time: "15:30", format: "DOLBY", active: false, past: true },
+      { time: "19:30", format: "DOLBY", active: true },
+    ]
+  },
+  {
+    id: 4,
+    title: "Oppenheimer",
+    image: "https://images.unsplash.com/photo-1440407876336-62333a6f010f?w=1280&q=80",
+    format: "IMAX 70MM",
+    tagline: "The world changes forever",
+    rating: "R",
+    genres: "Biography / Drama",
+    duration: "3h 0m",
+    synopsis: "The story of American scientist J. Robert Oppenheimer and his role in the development of the atomic bomb during World War II.",
+    hall: "Hall 1",
+    language: "English",
+    price: "From LKR 2,500",
+    showtimes: [
+      { time: "10:00", format: "IMAX", active: false, past: true },
+      { time: "14:00", format: "IMAX", active: true },
+      { time: "18:00", format: "IMAX", active: false },
+    ]
+  },
+  {
+    id: 5,
+    title: "Spider-Man: Across the Spider-Verse",
+    image: "https://images.unsplash.com/photo-1635805737707-575885ab0820?w=1280&q=80",
+    format: "3D",
+    tagline: "Dive into the multiverse",
+    rating: "PG",
+    genres: "Animation / Action",
+    duration: "2h 20m",
+    synopsis: "Miles Morales catapults across the Multiverse, where he encounters a team of Spider-People charged with protecting its very existence.",
+    hall: "Hall 2",
+    language: "English",
+    price: "From LKR 1,500",
+    showtimes: [
+      { time: "09:30", format: "3D", active: false, past: true },
+      { time: "13:30", format: "3D", active: false },
+      { time: "17:30", format: "3D", active: true },
+    ]
+  },
+  {
+    id: 6,
+    title: "Avatar: The Way of Water",
+    image: "https://images.unsplash.com/photo-1682687220742-aba13b6e50ba?w=1280&q=80",
+    format: "IMAX 3D",
+    tagline: "Return to Pandora",
+    rating: "PG-13",
+    genres: "Sci-fi / Action",
+    duration: "3h 12m",
+    synopsis: "Jake Sully lives with his newfound family formed on the extrasolar moon Pandora. Once a familiar threat returns to finish what was previously started, Jake must work with Neytiri and the army of the Na'vi race to protect their home.",
+    hall: "Hall 4",
+    language: "English",
+    price: "From LKR 2,200",
+    showtimes: [
+      { time: "11:00", format: "IMAX 3D", active: false },
+      { time: "15:00", format: "IMAX 3D", active: true },
+      { time: "19:00", format: "IMAX 3D", active: false },
+    ]
+  }
+];
+
+export const dates = [
+  { day: 'Today', date: '22', month: 'Sept', active: true },
+  { day: 'Wed', date: '23', month: 'Sept', active: false },
+  { day: 'Thu', date: '24', month: 'Sept', active: false },
+  { day: 'Fri', date: '25', month: 'Sept', active: false },
+  { day: 'Sat', date: '26', month: 'Sept', active: false },
+  { day: 'Sun', date: '27', month: 'Sept', active: false },
+  { day: 'Mon', date: '28', month: 'Sept', active: false },
+];
