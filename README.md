@@ -1,16 +1,38 @@
-# React + Vite
+# CineBook
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React/Vite frontend with a Spring Boot API and MySQL database.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Requirements: Node.js, Java 21+, Maven, and a locally running MySQL 8 server. Create a `cinebook` database. Set your local MySQL credentials in `backend/.env` (copy `backend/.env.example` if needed). The `.env` file is ignored by Git.
 
-## React Compiler
+```powershell
+cd backend
+mvn spring-boot:run
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+In a second terminal from the repository root:
 
-## Expanding the Oxlint configuration
+```powershell
+npm install
+npm run dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Open the Vite URL, usually http://localhost:5173. Vite proxies `/api` to Spring Boot on port 8080. If MySQL is not on `localhost:3306`, change `DB_URL` in `backend/.env` as well. The API applies the Flyway migration automatically and seeds three cinemas, six films, and seven days of example showtimes. Accounts and bookings persist in MySQL; restarting the app retains them.
+
+## API
+
+Public: `GET /api/cinemas`, `GET /api/cinemas/{id}`, `GET /api/movies?cinemaId=1`, `GET /api/movies/{id}`, `GET /api/showtimes/{id}`.
+
+Accounts: `POST /api/auth/register` with `name`, `email`, `password`; `POST /api/auth/login` with `email`, `password`; `GET /api/auth/me`; `POST /api/auth/logout`. Login and registration return an opaque bearer token valid for seven days. Passwords are BCrypt hashed, and only a SHA-256 hash of each token is stored in MySQL.
+
+Authenticated: `GET /api/saved`, `PUT /api/saved/{movieId}`, `DELETE /api/saved/{movieId}`, `GET /api/bookings`, `POST /api/bookings` with `{ "showtimeId": 1, "seats": ["A1", "A2"] }`. Send `Authorization: Bearer <token>`. The booking API validates seats, limits each booking to eight seats, charges the showtime price plus LKR 100 per seat, and prevents duplicate reservations with a database constraint and transaction lock. Payment processing and QR generation are not implemented.
+
+## Checks
+
+```powershell
+npm run build
+npm run lint
+cd backend
+mvn test
+```

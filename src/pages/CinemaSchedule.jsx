@@ -1,46 +1,26 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ScheduleBar } from '../components/ScheduleBar';
 import { MovieCard } from '../components/MovieCard';
 import { MovieDetailsModal } from '../components/MovieDetailsModal';
 import { Footer } from '../components/Footer';
-import { movies } from '../data';
-
-// Mock data for cinemas (should match what's in Cinemas.jsx)
-const cinemas = [
-  {
-    id: 1,
-    name: "CineBook Kandy",
-    address: "Kandy City Centre, Kandy",
-    halls: 4,
-    formats: ["IMAX", "3D", "DOLBY"],
-    image: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=1600&q=80"
-  },
-  {
-    id: 2,
-    name: "CineBook Colombo",
-    address: "One Galle Face, Colombo 01",
-    halls: 8,
-    formats: ["IMAX", "DOLBY", "4DX"],
-    image: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1600&q=80"
-  },
-  {
-    id: 3,
-    name: "CineBook Galle",
-    address: "Galle Fort, Galle",
-    halls: 2,
-    formats: ["2D", "3D"],
-    image: "https://images.unsplash.com/photo-1524985069026-dd778a71c7b4?w=1600&q=80"
-  }
-];
+import { api } from '../api';
 
 export function CinemaSchedule() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const cinema = cinemas.find(c => c.id === parseInt(id));
+  const [cinema, setCinema] = useState(null);
+  const [movies, setMovies] = useState([]);
+  const [selectedDate, setSelectedDate] = useState(() => new Date().toLocaleDateString('en-CA'));
+  const displayedMovies = movies.map(movie => ({ ...movie, showtimes: movie.showtimes.filter(st => st.startsAt.slice(0, 10) === selectedDate) })).filter(movie => movie.showtimes.length);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    api(`/cinemas/${id}`).then(setCinema).catch(e => setError(e.message));
+    api(`/movies?cinemaId=${id}`).then(setMovies).catch(e => setError(e.message));
+  }, [id]);
   const [selectedMovie, setSelectedMovie] = useState(null);
 
-  if (!cinema) return <div className="p-8 text-center text-zinc-600 dark:text-zinc-400">Cinema not found</div>;
+  if (!cinema) return <div className="p-8 text-center text-zinc-600 dark:text-zinc-400">{error || 'Loading cinema...'}</div>;
 
   return (
     <main className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 relative">
@@ -83,7 +63,7 @@ export function CinemaSchedule() {
 
       <div className="mb-12">
         <h2 className="text-2xl font-bold mb-6">Select a date</h2>
-        <ScheduleBar />
+        <ScheduleBar onDateChange={setSelectedDate} cinemaName={cinema.name} />
       </div>
 
       <div className="flex justify-between items-center mb-6">
@@ -93,7 +73,7 @@ export function CinemaSchedule() {
       {/* Movie Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {/* We reuse the movies array to simulate what's playing here */}
-        {movies.map(movie => (
+        {displayedMovies.map(movie => (
           <MovieCard 
             key={movie.id} 
             movie={movie} 
