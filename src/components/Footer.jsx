@@ -27,7 +27,7 @@ export function Footer() {
               <span className="text-xl font-bold tracking-tight">CineBook</span><sup className="text-zinc-500 mt-1">®</sup>
            </div>
            <p className="text-xs text-zinc-500 flex gap-2">
-              <span>Frontend demo</span>
+              <span>CineBook</span>
               <span>·</span>
               <span>Sample screenings</span>
               <span>·</span>

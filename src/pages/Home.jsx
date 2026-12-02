@@ -4,9 +4,12 @@ import { ScheduleBar } from '../components/ScheduleBar';
 import { MovieCard } from '../components/MovieCard';
 import { MovieDetailsModal } from '../components/MovieDetailsModal';
 import { Footer } from '../components/Footer';
-import { movies } from '../data';
+import { useMovies } from '../context/MovieContext';
 
 export function Home() {
+  const { movies, error } = useMovies();
+  const [selectedDate, setSelectedDate] = useState(() => new Date().toLocaleDateString('en-CA'));
+  const displayedMovies = movies.map(movie => ({ ...movie, showtimes: movie.showtimes.filter(st => st.startsAt.slice(0, 10) === selectedDate && st.cinemaId === 1) })).filter(movie => movie.showtimes.length);
   const [selectedMovie, setSelectedMovie] = useState(null);
 
   return (
@@ -26,7 +29,8 @@ export function Home() {
         </div>
       </div>
 
-      <ScheduleBar />
+      <ScheduleBar onDateChange={setSelectedDate} />
+      {error && <p role="alert" className="text-red-500 mb-6">Could not load movies: {error}</p>}
 
       {/* Filters */}
       <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 mb-8">
@@ -50,13 +54,13 @@ export function Home() {
 
       {/* Section Header */}
       <div className="flex flex-col sm:flex-row sm:justify-between items-start sm:items-center gap-2 mb-6">
-        <h3 className="text-xs font-bold tracking-widest text-zinc-500 uppercase">{movies.length} Films on the big screen</h3>
+        <h3 className="text-xs font-bold tracking-widest text-zinc-500 uppercase">{displayedMovies.length} Films on the big screen</h3>
         <span className="text-[10px] sm:text-xs text-zinc-500">Sample programme · English screenings</span>
       </div>
 
       {/* Movie Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {movies.map(movie => (
+        {displayedMovies.map(movie => (
           <MovieCard 
             key={movie.id} 
             movie={movie} 

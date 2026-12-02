@@ -1,31 +1,41 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
-import { movies } from '../data';
+import { api, auth } from '../api';
 
 const MovieContext = createContext();
 
 export function MovieProvider({ children }) {
-  // Initialize with no saved movies or load from localStorage
-  const [savedMovieIds, setSavedMovieIds] = useState(() => {
-    const saved = localStorage.getItem('cinebook_saved_movies');
-    return saved ? JSON.parse(saved) : [];
-  });
+  const [movies, setMovies] = useState([]);
+  const [savedMovieIds, setSavedMovieIds] = useState([]);
+  const [user, setUser] = useState(null);
+  const [error, setError] = useState('');
 
   const [toastMessage, setToastMessage] = useState(null);
 
+  const refreshMovies = () => api('/movies').then(setMovies).catch(e => setError(e.message));
+  const refreshSaved = () => auth.token ? api('/saved').then(setSavedMovieIds).catch(() => setSavedMovieIds([])) : setSavedMovieIds([]);
   useEffect(() => {
-    localStorage.setItem('cinebook_saved_movies', JSON.stringify(savedMovieIds));
-  }, [savedMovieIds]);
+    refreshMovies();
+    if (auth.token) api('/auth/me').then(setUser).then(refreshSaved).catch(() => { auth.setToken(null); setUser(null); });
+  }, []);
 
-  const toggleSaveMovie = (movieId) => {
-    setSavedMovieIds(prev => {
-      if (prev.includes(movieId)) {
-        showToast('Removed from saved films');
-        return prev.filter(id => id !== movieId);
-      } else {
-        showToast('Added to saved films');
-        return [...prev, movieId];
-      }
-    });
+  const signIn = async (path, details) => {
+    const result = await api(path, { method: 'POST', body: JSON.stringify(details) });
+    auth.setToken(result.token);
+    setUser(result.user);
+    await refreshSaved();
+  };
+  const logout = async () => {
+    try { await api('/auth/logout', { method: 'POST' }); } finally { auth.setToken(null); setUser(null); setSavedMovieIds([]); }
+  };
+
+  const toggleSaveMovie = async (movieId) => {
+    if (!user) { window.location.assign('/login'); return; }
+    const wasSaved = savedMovieIds.includes(movieId);
+    try {
+      await api(`/saved/${movieId}`, { method: wasSaved ? 'DELETE' : 'PUT' });
+      await refreshSaved();
+      showToast(wasSaved ? 'Removed from saved films' : 'Added to saved films');
+    } catch (e) { showToast(e.message); }
   };
 
   const showToast = (message) => {
@@ -40,7 +50,7 @@ export function MovieProvider({ children }) {
   const savedMovies = movies.filter(movie => savedMovieIds.includes(movie.id));
 
   return (
-    <MovieContext.Provider value={{ savedMovies, isSaved, toggleSaveMovie }}>
+    <MovieContext.Provider value={{ movies, error, refreshMovies, savedMovies, isSaved, toggleSaveMovie, user, signIn, logout }}>
       {children}
       
       {/* Toast Notification */}

@@ -64,7 +64,7 @@ export function MovieCard({ movie, onDetails }) {
             <button 
               key={i}
               disabled={st.past}
-              onClick={(e) => { e.stopPropagation(); navigate(`/booking/${movie.id}`); }}
+              onClick={(e) => { e.stopPropagation(); navigate(`/booking/${st.id}`); }}
               className={`rounded-lg py-2 text-sm font-bold transition-colors border ${
                 st.past 
                   ? 'border-zinc-200 dark:border-zinc-800 text-zinc-600 bg-transparent cursor-not-allowed' 

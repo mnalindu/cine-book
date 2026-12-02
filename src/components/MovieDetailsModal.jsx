@@ -73,15 +73,15 @@ export function MovieDetailsModal({ movie, onClose }) {
           <div className="h-px bg-zinc-200 dark:bg-zinc-800/80 mb-8 w-full"></div>
 
           <div className="mt-auto">
-            <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-1">CineBook Colombo</h3>
-            <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-5">24 Sept 2026 • {movie.price}</p>
+            <h3 className="text-lg font-bold text-zinc-900 dark:text-white mb-1">{movie.showtimes[0]?.cinema}</h3>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-5">{movie.price}</p>
             
             <div className="flex flex-wrap gap-3 mb-4">
               {movie.showtimes.map((st, i) => (
                 <button 
                   key={i}
                   disabled={st.past}
-                  onClick={() => navigate(`/booking/${movie.id}`)}
+                  onClick={() => navigate(`/booking/${st.id}`)}
                   className={`rounded-lg py-2.5 px-4 text-sm font-bold transition-all border ${
                     st.past 
                       ? 'border-zinc-200 dark:border-zinc-800 text-zinc-600 bg-transparent cursor-not-allowed' 

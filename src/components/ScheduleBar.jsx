@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
-import { dates } from '../data';
+const dates = Array.from({ length: 7 }, (_, i) => {
+  const date = new Date(); date.setDate(date.getDate() + i);
+  return { value: date.toLocaleDateString('en-CA'), day: i === 0 ? 'Today' : date.toLocaleDateString('en', { weekday: 'short' }), date: date.getDate(), month: date.toLocaleDateString('en', { month: 'short' }) };
+});
 
-export function ScheduleBar() {
-  const [activeDate, setActiveDate] = useState('22');
+export function ScheduleBar({ onDateChange, cinemaName = 'CineBook Kandy' }) {
+  const [activeDate, setActiveDate] = useState(dates[0].value);
 
   return (
     <div className="bg-white dark:bg-[#171920] rounded-2xl flex flex-col sm:flex-row items-stretch border border-zinc-200 dark:border-zinc-800 mb-10 overflow-hidden">
@@ -14,7 +17,7 @@ export function ScheduleBar() {
          <div>
            <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider mb-1">Your Cinema</p>
            <div className="flex items-center justify-between gap-2 cursor-pointer group">
-             <span className="font-semibold text-sm group-hover:text-zinc-900 dark:text-white transition-colors">CineBook Kandy</span>
+             <span className="font-semibold text-sm group-hover:text-zinc-900 dark:text-white transition-colors">{cinemaName}</span>
              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-zinc-500 group-hover:text-zinc-700 dark:text-zinc-300"><path d="m6 9 6 6 6-6"></path></svg>
            </div>
          </div>
@@ -25,9 +28,9 @@ export function ScheduleBar() {
         {dates.map((d, i) => (
           <div 
             key={i} 
-            onClick={() => setActiveDate(d.date)}
+            onClick={() => { setActiveDate(d.value); onDateChange?.(d.value); }}
             className={`flex flex-col items-center justify-center w-16 h-full rounded-xl cursor-pointer transition-colors ${
-              activeDate === d.date 
+              activeDate === d.value
                 ? 'bg-[#ff5c39] text-white shadow-lg shadow-[#ff5c39]/20' 
                 : 'text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-white'
             }`}

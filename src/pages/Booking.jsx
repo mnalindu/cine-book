@@ -1,18 +1,24 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { movies } from '../data';
+import { api } from '../api';
+import { useMovies } from '../context/MovieContext';
 
 export function Booking() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const movie = movies.find(m => m.id === parseInt(id));
+  const { user } = useMovies();
+  const [showtime, setShowtime] = useState(null);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { api(`/showtimes/${id}`).then(setShowtime).catch(e => setError(e.message)); }, [id]);
+  const movie = showtime?.movie;
   
   const [selectedSeats, setSelectedSeats] = useState([]);
   
-  if (!movie) return <div className="p-8 text-center text-zinc-600 dark:text-zinc-400">Movie not found</div>;
+  if (!movie) return <div className="p-8 text-center text-zinc-600 dark:text-zinc-400">{error || 'Loading showtime...'}</div>;
 
   const handleSeatClick = (seatId) => {
-    const unavailable = ['C3', 'C4', 'D5', 'D6', 'F2', 'F3'];
+    const unavailable = showtime.unavailableSeats;
     if (unavailable.includes(seatId)) return;
 
     if (selectedSeats.includes(seatId)) {
@@ -27,7 +33,14 @@ export function Booking() {
   const rows = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
   const leftCols = [1, 2, 3, 4];
   const rightCols = [5, 6, 7, 8];
-  const unavailableSeats = ['C3', 'C4', 'D5', 'D6', 'F2', 'F3'];
+  const unavailableSeats = showtime.unavailableSeats;
+  const checkout = async () => {
+    if (!user) { navigate('/login'); return; }
+    setBusy(true); setError('');
+    try { await api('/bookings', { method: 'POST', body: JSON.stringify({ showtimeId: showtime.id, seats: selectedSeats }) }); navigate('/bookings'); }
+    catch (e) { setError(e.message); api(`/showtimes/${id}`).then(setShowtime).catch(() => {}); }
+    finally { setBusy(false); }
+  };
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-zinc-50 dark:bg-[#0b0c10] text-zinc-900 dark:text-zinc-100 font-sans">
@@ -55,10 +68,10 @@ export function Booking() {
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-4 leading-tight text-zinc-900 dark:text-white drop-shadow-lg">{movie.title}</h1>
             
             <div className="flex flex-wrap gap-2 sm:gap-3 items-center text-xs sm:text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-6 sm:mb-8">
-               <span className="bg-white dark:bg-white/80 dark:bg-[#171920]/80 backdrop-blur border border-zinc-300 dark:border-zinc-700 px-3 py-1.5 rounded-md">CineBook Kandy</span>
-               <span className="bg-white dark:bg-white/80 dark:bg-[#171920]/80 backdrop-blur border border-zinc-300 dark:border-zinc-700 px-3 py-1.5 rounded-md">{movie.hall}</span>
+               <span className="bg-white dark:bg-white/80 dark:bg-[#171920]/80 backdrop-blur border border-zinc-300 dark:border-zinc-700 px-3 py-1.5 rounded-md">{showtime.cinema}</span>
+               <span className="bg-white dark:bg-white/80 dark:bg-[#171920]/80 backdrop-blur border border-zinc-300 dark:border-zinc-700 px-3 py-1.5 rounded-md">{showtime.hall}</span>
                <span className="bg-white dark:bg-white/80 dark:bg-[#171920]/80 backdrop-blur border border-zinc-300 dark:border-zinc-700 px-3 py-1.5 rounded-md">{movie.format}</span>
-               <span className="text-[#ff5c39] font-bold w-full sm:w-auto mt-2 sm:mt-0">24 Sept 2026 • 19:00</span>
+               <span className="text-[#ff5c39] font-bold w-full sm:w-auto mt-2 sm:mt-0">{new Date(showtime.startsAt).toLocaleString()}</span>
             </div>
             
             <p className="text-zinc-600 dark:text-zinc-400 text-base lg:text-lg max-w-md leading-relaxed hidden md:block">
@@ -85,19 +98,20 @@ export function Booking() {
               </div>
               <div className="text-right">
                 <p className="text-[10px] sm:text-xs text-zinc-500 mb-1">Total Amount</p>
-                <p className="text-2xl sm:text-3xl font-extrabold text-zinc-900 dark:text-white">LKR {(selectedSeats.length * 2200).toLocaleString()}</p>
+                <p className="text-2xl sm:text-3xl font-extrabold text-zinc-900 dark:text-white">LKR {(selectedSeats.length * (showtime.price + 100)).toLocaleString()}</p>
               </div>
             </div>
             
-            <button 
-              disabled={selectedSeats.length === 0}
+            {error && <p role="alert" className="text-red-500 mb-3">{error}</p>}
+            <button onClick={checkout}
+              disabled={selectedSeats.length === 0 || busy}
               className={`w-full py-3.5 sm:py-4 rounded-xl font-bold text-sm transition-all flex justify-center items-center gap-2 ${
                 selectedSeats.length > 0 
                   ? 'bg-[#ff5c39] hover:bg-[#e04f30] text-zinc-900 dark:text-white shadow-[0_8px_20px_rgba(255,92,57,0.3)]' 
                   : 'bg-zinc-200 dark:bg-zinc-800/50 text-zinc-500 cursor-not-allowed border border-zinc-300 dark:border-zinc-700'
               }`}
             >
-              Continue to checkout
+              {busy ? 'Confirming...' : 'Confirm booking'}
               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
             </button>
           </div>

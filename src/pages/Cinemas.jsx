@@ -1,37 +1,14 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Navigation } from '../components/Navigation';
 import { Footer } from '../components/Footer';
-
-const cinemas = [
-  {
-    id: 1,
-    name: "CineBook Kandy",
-    address: "Kandy City Centre, Kandy",
-    halls: 4,
-    formats: ["IMAX", "3D", "DOLBY"],
-    image: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=800&q=80"
-  },
-  {
-    id: 2,
-    name: "CineBook Colombo",
-    address: "One Galle Face, Colombo 01",
-    halls: 8,
-    formats: ["IMAX", "DOLBY", "4DX"],
-    image: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=800&q=80"
-  },
-  {
-    id: 3,
-    name: "CineBook Galle",
-    address: "Galle Fort, Galle",
-    halls: 2,
-    formats: ["2D", "3D"],
-    image: "https://images.unsplash.com/photo-1524985069026-dd778a71c7b4?w=800&q=80"
-  }
-];
+import { api } from '../api';
 
 export function Cinemas() {
   const navigate = useNavigate();
+  const [locations, setLocations] = useState([]);
+  const [error, setError] = useState('');
+  useEffect(() => { api('/cinemas').then(setLocations).catch(e => setError(e.message)); }, []);
 
   return (
     <main className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 relative">
@@ -44,7 +21,8 @@ export function Cinemas() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-12">
-        {cinemas.map(cinema => (
+        {error && <p role="alert" className="text-red-500">{error}</p>}
+        {locations.map(cinema => (
           <div key={cinema.id} className="bg-white dark:bg-[#171920] border border-zinc-200 dark:border-zinc-800 rounded-2xl overflow-hidden group hover:border-zinc-300 dark:hover:border-zinc-700 transition-all shadow-sm hover:shadow-xl dark:shadow-none duration-300 flex flex-col">
             <div className="relative h-[220px] overflow-hidden shrink-0">
               <img src={cinema.image} alt={cinema.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
